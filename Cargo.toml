@@ -2,6 +2,7 @@
 name = "dhcp-client"
 version = "1.0.0"
 edition = "2024"
+license = "Apache-2.0"
 description = "Zero-dependency DHCP probe: broadcast a DHCPDISCOVER and dump every DHCPOFFER on the LAN."
 repository = "https://github.com/oriolrius/dhcp_client"
 readme = "README.md"
