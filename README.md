@@ -123,6 +123,8 @@ Exit code: `0` at least one offer, `1` no offer, `2` error.
 
 - **No offer, but Wireshark/tcpdump shows one** → a host firewall drops broadcasts.
   Proxmox does this by default (`nosmurfs`). Run the probe from a VM or a network namespace.
+- **Linux, interface with no IP address**: strict reverse-path filtering drops the offer.
+  Set `sysctl -w net.ipv4.conf.all.rp_filter=0 net.ipv4.conf.<iface>.rp_filter=0` for the test.
 - **Some servers reply by unicast** to the client MAC and ignore the broadcast flag.
   Retry with `--mac <MAC of your network card>`.
 - **WSL2** does not reach the LAN at layer 2 (NAT, mirrored or `consomme` mode):

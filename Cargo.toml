@@ -1,6 +1,6 @@
 [package]
 name = "dhcp-client"
-version = "0.2.0"
+version = "1.0.0"
 edition = "2024"
 description = "Zero-dependency DHCP probe: broadcast a DHCPDISCOVER and dump every DHCPOFFER on the LAN."
 repository = "https://github.com/oriolrius/dhcp_client"
