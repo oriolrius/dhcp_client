@@ -1,0 +1,6 @@
+dhcp-client 0.2.0 · DHCPDISCOVER xid=0x21580338 chaddr=fe:10:61:3a:41:bd via interface vmbr0
+sent 302 bytes to 255.255.255.255:67, listening 8.0 s ...
+
+no offer in 8.0 s (no DHCP server, firewall, or wrong interface?)
+hint: some servers ignore the broadcast flag and reply by unicast to the chaddr MAC. Retry with --mac <MAC of your network card>.
+exit=1

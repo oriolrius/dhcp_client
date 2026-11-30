@@ -1,0 +1,23 @@
+# p0 netns dhcptest, macvlan dhcpt0 (6a:dd:19:14:35:ec) on vmbr0, no IP address
+dhcp-client 0.2.0 · DHCPDISCOVER xid=0x0c442f46 chaddr=e2:7a:3d:d1:d7:4d via interface dhcpt0
+sent 302 bytes to 255.255.255.255:67, listening 8.0 s ...
+
+#1 DHCPOFFER from 192.168.10.1:67 after 251.4 ms
+  offered-ip       192.168.10.203
+  next-server      192.168.10.1
+  options:
+     53  message-type         DHCPOFFER
+     54  server-id            192.168.10.1
+     51  lease-time           86400 s (1d 00:00:00)
+     67  bootfile-name        http://netboot.example.com/menu.ipxe
+     58  renewal-time         43200 s (12:00:00)
+     59  rebinding-time       75600 s (21:00:00)
+      1  subnet-mask          255.255.255.0
+     15  domain-name          example.lan
+     28  broadcast-address    192.168.10.255
+     42  ntp-server           192.168.20.8
+      6  dns-server           192.168.20.27
+      3  router               192.168.10.1
+
+summary: 1 offer(s) from 1 server(s): 192.168.10.1
+exit=0
