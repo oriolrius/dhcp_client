@@ -8,6 +8,7 @@ One small static binary that broadcasts a `DHCPDISCOVER` and prints every `DHCPO
 it hears: offered IP, router, DNS, NTP, boot file, every option decoded.
 
 ![Rust](https://img.shields.io/badge/rust-std%20only-B7410E?logo=rust&logoColor=white)
+![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-2E7D32)
 ![Linux](https://img.shields.io/badge/Linux-static%20musl-FCC624?logo=linux&logoColor=black)
 ![Windows](https://img.shields.io/badge/Windows-no%20Npcap%2C%20no%20admin-0078D6?logo=windows&logoColor=white)
@@ -33,25 +34,55 @@ It only asks and listens. It never sends `DHCPREQUEST`, so it never takes a leas
 
 ## Install
 
-Download the binary for your system from the
-[latest release](https://github.com/oriolrius/dhcp_client/releases/latest):
-
-| System | File |
-|---|---|
-| Linux x86_64 (any distro) | `dhcp-client-x86_64-linux` |
-| Windows x86_64 | `dhcp-client-x86_64-windows.exe` |
-
-Check the download against `SHA256SUMS` from the same release:
-
-```bash
-sha256sum -c SHA256SUMS --ignore-missing          # Linux
-```
+### Windows: winget (recommended)
 
 ```powershell
-Get-FileHash .\dhcp-client-x86_64-windows.exe     # Windows: compare with SHA256SUMS
+winget install OriolRius.DhcpClient
 ```
 
-Or build it yourself:
+Then open a **new** terminal and run `dhcp-client`.
+
+Why winget is the best way on Windows:
+
+- winget checks the SHA256 of the download against its manifest, and Microsoft Defender
+  scans the package when it enters the winget catalog.
+- winget marks the file as coming from a trusted source, not as "downloaded from the
+  Internet". So **SmartScreen does not show "Windows protected your PC"**.
+- One command to update or remove it:
+
+```powershell
+winget upgrade OriolRius.DhcpClient
+winget uninstall OriolRius.DhcpClient
+```
+
+### Windows: direct download
+
+Download `dhcp-client-x86_64-windows.exe` from the
+[latest release](https://github.com/oriolrius/dhcp_client/releases/latest).
+No installer, no admin rights, no Npcap.
+
+The `.exe` has no code signature. A browser marks it as "downloaded from the Internet",
+so on the first double-click **SmartScreen** can show *"Windows protected your PC"*:
+click **More info → Run anyway** once. Or check the file and remove the mark yourself:
+
+```powershell
+Get-FileHash .\dhcp-client-x86_64-windows.exe   # must match SHA256SUMS of the release
+Unblock-File .\dhcp-client-x86_64-windows.exe
+```
+
+### Linux
+
+```bash
+curl -LO https://github.com/oriolrius/dhcp_client/releases/latest/download/dhcp-client-x86_64-linux
+curl -LO https://github.com/oriolrius/dhcp_client/releases/latest/download/SHA256SUMS
+sha256sum -c SHA256SUMS --ignore-missing
+chmod +x dhcp-client-x86_64-linux
+sudo install dhcp-client-x86_64-linux /usr/local/bin/dhcp-client
+```
+
+It is a static musl binary: it runs on any x86_64 distro.
+
+### Build it yourself
 
 ```bash
 cargo build --release
@@ -59,29 +90,26 @@ cargo build --release
 
 ## Use
 
-### Windows: double-click it
+### Windows
 
-The `.exe` is ready to use: no installer, no admin rights, no Npcap.
-
-- **Double-click** `dhcp-client-x86_64-windows.exe`. It probes **every active network
-  interface**, prints the offers, and waits for Enter before it closes the window.
-- Or run it from a terminal: `.\dhcp-client-x86_64-windows.exe`
-  (add `--bind 192.168.1.50` to probe only one interface).
+- In a terminal: `dhcp-client`. It probes **every active network interface**.
+  Add `--bind 192.168.1.50` to probe only one interface.
+- **Double-click** the `.exe` (direct download): the same probe, and the window waits for
+  Enter before it closes.
 - First run: the **Windows Firewall** asks whether the program may receive network
   traffic. Click **Allow**: it needs this to receive the DHCP offers.
 
 > [!NOTE]
 > The `.exe` has version and publisher details, a manifest with no admin request, and no
-> packer. Microsoft Defender scans it as clean. It has **no code signature**, so on the first
-> run **SmartScreen** can show *"Windows protected your PC"*. Click **More info → Run anyway**
-> once. Check the SHA256 first if you want to be sure that the file is the original.
+> packer. Microsoft Defender scans it as clean. On Windows 11 with **Smart App Control**
+> on, Windows blocks unsigned programs from any source, winget included. Only a code
+> signature fixes this.
 
 ### Linux
 
 ```bash
 # Port 68 needs root. Pick the interface (default: the interface of the default route).
-chmod +x dhcp-client-x86_64-linux
-sudo ./dhcp-client-x86_64-linux --iface eth0
+sudo dhcp-client --iface eth0
 ```
 
 ### Output
@@ -141,6 +169,10 @@ see [`captures/`](captures/).
 
 This sends **real broadcast packets** on your network. Use it on networks you own
 or are allowed to test.
+
+## License
+
+[Apache-2.0](LICENSE)
 
 ## Author
 
