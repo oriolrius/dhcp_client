@@ -12,3 +12,4 @@ wheels/
 # Rust
 /target
 /dist
+/packaging/msix/*.msix
