@@ -36,6 +36,10 @@ It only asks and listens. It never sends `DHCPREQUEST`, so it never takes a leas
 
 ### Windows: winget (recommended)
 
+> [!NOTE]
+> The winget package `OriolRius.DhcpClient` is waiting for review in the winget catalog.
+> Until it is available, use the [direct download](#windows-direct-download).
+
 ```powershell
 winget install OriolRius.DhcpClient
 ```
