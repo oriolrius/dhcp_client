@@ -12,6 +12,7 @@ it hears: offered IP, router, DNS, NTP, boot file, every option decoded.
 ![Dependencies](https://img.shields.io/badge/dependencies-0-2E7D32)
 ![Linux](https://img.shields.io/badge/Linux-static%20musl-FCC624?logo=linux&logoColor=black)
 ![Windows](https://img.shields.io/badge/Windows-no%20Npcap%2C%20no%20admin-0078D6?logo=windows&logoColor=white)
+[![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-dhcp--client-0078D6?logo=microsoftstore&logoColor=white)](https://apps.microsoft.com/detail/9N18W1DNJX1S)
 
 </div>
 
@@ -34,11 +35,32 @@ It only asks and listens. It never sends `DHCPREQUEST`, so it never takes a leas
 
 ## Install
 
-### Windows: winget (recommended)
+### Windows: Microsoft Store (recommended)
+
+<a href="https://apps.microsoft.com/detail/9N18W1DNJX1S?mode=direct">
+  <img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Get it from Microsoft"/>
+</a>
+
+Or from a terminal (same Store package, through winget):
+
+```powershell
+winget install 9N18W1DNJX1S --source msstore
+```
+
+Then open a terminal and run `dhcp-client`. The Store version:
+
+- is **signed by Microsoft**: no "Windows protected your PC", and it also runs on PCs with
+  **Smart App Control** on;
+- updates itself with the Store;
+- adds the `dhcp-client` command and a Start menu entry (it probes all interfaces and
+  waits for Enter).
+
+### Windows: winget community catalog
 
 > [!NOTE]
-> The winget package `OriolRius.DhcpClient` is waiting for review in the winget catalog.
-> Until it is available, use the [direct download](#windows-direct-download).
+> The winget package `OriolRius.DhcpClient` is waiting for review in the winget catalog
+> ([microsoft/winget-pkgs#500047](https://github.com/microsoft/winget-pkgs/pull/500047)).
+> Until it is merged, use the Microsoft Store or the [direct download](#windows-direct-download).
 
 ```powershell
 winget install OriolRius.DhcpClient
@@ -46,7 +68,7 @@ winget install OriolRius.DhcpClient
 
 Then open a **new** terminal and run `dhcp-client`.
 
-Why winget is the best way on Windows:
+Why winget is a good way on Windows:
 
 - winget checks the SHA256 of the download against its manifest, and Microsoft Defender
   scans the package when it enters the winget catalog.
@@ -106,8 +128,8 @@ cargo build --release
 > [!NOTE]
 > The `.exe` has version and publisher details, a manifest with no admin request, and no
 > packer. Microsoft Defender scans it as clean. On Windows 11 with **Smart App Control**
-> on, Windows blocks unsigned programs from any source, winget included. Only a code
-> signature fixes this.
+> on, Windows blocks unsigned programs from any source, winget included: use the
+> **Microsoft Store** version, which Microsoft signs.
 
 ### Linux
 
