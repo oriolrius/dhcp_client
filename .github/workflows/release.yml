@@ -1,0 +1,111 @@
+# Build the release binaries in CI (reproducible origin, needed for SignPath code signing).
+# - push of a tag v*: build, attest, and publish the GitHub release assets.
+# - workflow_dispatch: build + attest only (artifacts on the run, no release).
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      id-token: write      # build attestations
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            bin: dhcp-client
+            asset: dhcp-client-x86_64-linux
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bin: dhcp-client.exe
+            asset: dhcp-client-x86_64-windows.exe
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal --target ${{ matrix.target }}
+          rustup default stable
+
+      - name: musl tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+
+      - name: Check windres (Windows resources)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          # MinGW is on the GitHub Windows image; build.rs uses windres for icon/manifest/version.
+          export PATH="/c/mingw64/bin:$PATH"
+          windres --version | head -1
+          echo "C:\\mingw64\\bin" >> "$GITHUB_PATH"
+
+      - name: Test
+        shell: bash
+        run: cargo test --release --target ${{ matrix.target }}
+
+      - name: Build
+        shell: bash
+        run: |
+          cargo build --release --target ${{ matrix.target }}
+          mkdir -p dist
+          cp target/${{ matrix.target }}/release/${{ matrix.bin }} dist/${{ matrix.asset }}
+
+      - name: Check the binary
+        shell: bash
+        run: |
+          ./dist/${{ matrix.asset }} --version
+          if [ "$RUNNER_OS" = Linux ]; then file dist/${{ matrix.asset }} | grep -q 'static' ; fi
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/${{ matrix.asset }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/${{ matrix.asset }}
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: cd dist && sha256sum dhcp-client-* > SHA256SUMS && cat SHA256SUMS
+      - name: Release notes from CHANGELOG
+        run: |
+          v="${GITHUB_REF_NAME}"
+          awk -v v="## ${v}" '$0 ~ "^## v" { if (p) exit; if (index($0, v) == 1) p = 1; next } p' CHANGELOG.md > notes.md
+          test -s notes.md || echo "Release ${v}" > notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+          fi
